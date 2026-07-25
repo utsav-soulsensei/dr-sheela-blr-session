@@ -187,10 +187,8 @@
     </header>
 
     <div class="panel" style="text-align:center;">
-      <div style="font-size:15px;color:var(--muted);margin-bottom:6px;">All participants are entered and ready</div>
-      <div style="font-size:44px;font-weight:800;color:var(--gold);line-height:1;"><span id="count">0</span></div>
-      <div style="font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px;">Participants in the draw</div>
-      <div class="row" style="justify-content:center;margin-top:20px;">
+      <div style="font-size:16px;color:var(--muted);margin-bottom:20px;">All participants are entered and ready ✨</div>
+      <div class="row" style="justify-content:center;margin:0;">
         <button class="draw" id="drawBtn" style="margin:0;">🎲 Draw 2 Winners</button>
       </div>
     </div>
@@ -210,7 +208,6 @@
   </div>
 
 <script>
-  const countEl   = document.getElementById('count');
   const drawBtn   = document.getElementById('drawBtn');
   const reel      = document.getElementById('reel');
   const winnersEl = document.getElementById('winners');
@@ -227,40 +224,6 @@
   //  time on every button press (see runDraw / shuffle below).
   // ============================================================
   const PARTICIPANTS = [
-    { name: "Tejasvvinii R. Maiyajie", phone: "919023031207" },
-    { name: "Himja Singhvii",          phone: "917043454555" },
-    { name: "Soul Seeker",             phone: "919068800663" },
-    { name: "radhikakamath",           phone: "917204283332" },
-    { name: "Nikhita Raj J",           phone: "919008685562" },
-    { name: "Shruti Agarwal Gupta",    phone: "919591043735" },
-    { name: "Pooja Davda",             phone: "919481425999" },
-    { name: "Thangamma Monnappa",      phone: "919980195544" },
-    { name: "Dr. Nidhi Shekar",        phone: "916360697048" },
-    { name: "Pooja Amate",             phone: "919371947914" },
-    { name: "Soul Seeker",             phone: "919019191901" },
-    { name: "Divyashree",              phone: "919845693638" },
-    { name: "Soul Seeker",             phone: "919900094505" },
-    { name: "Soul Seeker",             phone: "919742367369" },
-    { name: "Pooja Chaudhary",         phone: "916239596958" },
-    { name: "Ruchika Sood",            phone: "919818778885" },
-    { name: "Soul Seeker",             phone: "919560826066" },
-    { name: "Upasana Gadhvi",          phone: "971505182380" },
-    { name: "Purnima Bhandarkar",      phone: "971568015736" },
-    { name: "Chitra Lulla",            phone: "971504627354" },
-    { name: "Deepthi G",               phone: "919390985638" },
-    { name: "Kamal Gulabani",          phone: "919649120244" },
-    { name: "Navveen sagathavan",      phone: "60123730679"  },
-    { name: "Kusum Thantry",           phone: "916364869019" },
-    { name: "deepa parekh",            phone: "919820007959" },
-    { name: "Soul Seeker",             phone: "917715869720" },
-    { name: "Deepika Tandon",          phone: "919899226002" },
-    { name: "Soul Seeker",             phone: "919971969759" },
-    { name: "Sravanthi Narra",         phone: "919154288752" },
-    { name: "Yogenddra kumaar",        phone: "60126194926"  },
-    { name: "Seema Prabhu",            phone: "447954179003" },
-    { name: "Soul Seeker",             phone: "13853703159"  },
-    { name: "Soul Seeker",             phone: "491626582200" },
-    { name: "Roshni Harsha",           phone: "919986986699" },
     { name: "K v rajashekar",          phone: "919844046918" },
     { name: "Vandanaa",                phone: "919743711493" },
     { name: "Soul Seeker",             phone: "919967800300" },
@@ -330,8 +293,6 @@
   ];
 
   function parseNames() { return PARTICIPANTS; }
-
-  countEl.textContent = PARTICIPANTS.length;
 
   // Cryptographically-backed fair shuffle (Fisher–Yates)
   function shuffle(arr) {
