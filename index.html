@@ -146,7 +146,8 @@
     font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
     color: var(--gold); font-weight: 700; margin-bottom: 6px;
   }
-  .winner .name { font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+  .winner .name { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .winner .phone { font-size: 16px; color: var(--gold-soft); font-weight: 600; margin-bottom: 12px; letter-spacing: .5px; }
   .winner .msg { color: #efe7ff; font-size: 15px; line-height: 1.55; }
   .winner .msg b { color: var(--gold-soft); }
   .winner .star { position: absolute; top: -8px; right: 8px; font-size: 46px; opacity: .18; }
@@ -175,12 +176,12 @@
       <p class="subtitle">Two lucky souls will be chosen for a personal reading by <b>Dr. Sheela Bajaj</b></p>
     </header>
 
-    <div class="panel">
-      <label for="names">Paste the list of names (one per line or comma-separated)</label>
-      <textarea id="names" placeholder="e.g.&#10;Aarav Sharma&#10;Priya Menon&#10;Rohan Gupta&#10;Neha Kapoor"></textarea>
-      <div class="row">
-        <span class="count-pill"><b id="count">0</b> names entered</span>
-        <button class="draw" id="drawBtn">🎲 Draw 2 Winners</button>
+    <div class="panel" style="text-align:center;">
+      <div style="font-size:15px;color:var(--muted);margin-bottom:6px;">All participants are entered and ready</div>
+      <div style="font-size:44px;font-weight:800;color:var(--gold);line-height:1;"><span id="count">0</span></div>
+      <div style="font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px;">Participants in the draw</div>
+      <div class="row" style="justify-content:center;margin-top:20px;">
+        <button class="draw" id="drawBtn" style="margin:0;">🎲 Draw 2 Winners</button>
       </div>
     </div>
 
@@ -199,7 +200,6 @@
   </div>
 
 <script>
-  const namesEl   = document.getElementById('names');
   const countEl   = document.getElementById('count');
   const drawBtn   = document.getElementById('drawBtn');
   const reel      = document.getElementById('reel');
@@ -211,17 +211,117 @@
   const WINNER_COUNT = 2;
   let lastWinners = [];
 
-  function parseNames() {
-    return namesEl.value
-      .split(/[\n,]+/)
-      .map(s => s.trim())
-      .filter(Boolean);
-  }
+  // ============================================================
+  //  HARDCODED MASTER LIST — all participants in the draw.
+  //  Winners are NOT fixed; they are picked randomly in real
+  //  time on every button press (see runDraw / shuffle below).
+  // ============================================================
+  const PARTICIPANTS = [
+    { name: "Tejasvvinii R. Maiyajie", phone: "919023031207" },
+    { name: "Himja Singhvii",          phone: "917043454555" },
+    { name: "Soul Seeker",             phone: "919068800663" },
+    { name: "radhikakamath",           phone: "917204283332" },
+    { name: "Nikhita Raj J",           phone: "919008685562" },
+    { name: "Shruti Agarwal Gupta",    phone: "919591043735" },
+    { name: "Pooja Davda",             phone: "919481425999" },
+    { name: "Thangamma Monnappa",      phone: "919980195544" },
+    { name: "Dr. Nidhi Shekar",        phone: "916360697048" },
+    { name: "Pooja Amate",             phone: "919371947914" },
+    { name: "Soul Seeker",             phone: "919019191901" },
+    { name: "Divyashree",              phone: "919845693638" },
+    { name: "Soul Seeker",             phone: "919900094505" },
+    { name: "Soul Seeker",             phone: "919742367369" },
+    { name: "Pooja Chaudhary",         phone: "916239596958" },
+    { name: "Ruchika Sood",            phone: "919818778885" },
+    { name: "Soul Seeker",             phone: "919560826066" },
+    { name: "Upasana Gadhvi",          phone: "971505182380" },
+    { name: "Purnima Bhandarkar",      phone: "971568015736" },
+    { name: "Chitra Lulla",            phone: "971504627354" },
+    { name: "Deepthi G",               phone: "919390985638" },
+    { name: "Kamal Gulabani",          phone: "919649120244" },
+    { name: "Navveen sagathavan",      phone: "60123730679"  },
+    { name: "Kusum Thantry",           phone: "916364869019" },
+    { name: "deepa parekh",            phone: "919820007959" },
+    { name: "Soul Seeker",             phone: "917715869720" },
+    { name: "Deepika Tandon",          phone: "919899226002" },
+    { name: "Soul Seeker",             phone: "919971969759" },
+    { name: "Sravanthi Narra",         phone: "919154288752" },
+    { name: "Yogenddra kumaar",        phone: "60126194926"  },
+    { name: "Seema Prabhu",            phone: "447954179003" },
+    { name: "Soul Seeker",             phone: "13853703159"  },
+    { name: "Soul Seeker",             phone: "491626582200" },
+    { name: "Roshni Harsha",           phone: "919986986699" },
+    { name: "K v rajashekar",          phone: "919844046918" },
+    { name: "Vandanaa",                phone: "919743711493" },
+    { name: "Soul Seeker",             phone: "919967800300" },
+    { name: "Siddharth Malik",         phone: "919620500880" },
+    { name: "Manjulekha Rao",          phone: "919632036545" },
+    { name: "Angkeeta Goswami",        phone: "917099201103" },
+    { name: "G D balaji",              phone: "919900053636" },
+    { name: "Usha Aralumallige",       phone: "919538254789" },
+    { name: "Rita Patel",              phone: "919844164556" },
+    { name: "Yogitha Shetty",          phone: "919844709355" },
+    { name: "Jyothi Shenoy",           phone: "919902988220" },
+    { name: "Sneha raj",               phone: "919673337717" },
+    { name: "Nikhitha Raghunath",      phone: "918951222776" },
+    { name: "Soul Seeker",             phone: "919880733480" },
+    { name: "Soul Seeker",             phone: "919663397505" },
+    { name: "Niket lulla",             phone: "919003746953" },
+    { name: "Paniraj Koppa",           phone: "919886142344" },
+    { name: "Anchal Kapoor",           phone: "919902180197" },
+    { name: "Usha nair",               phone: "919845192845" },
+    { name: "Shruthi Joshi",           phone: "919741560560" },
+    { name: "Elizabeth Koshie",        phone: "919945016150" },
+    { name: "Anita Kamath",            phone: "919845040567" },
+    { name: "Raisa",                   phone: "919633892941" },
+    { name: "Kishor chandrapalan",     phone: "919880349966" },
+    { name: "Kunal Banthia",           phone: "919566400888" },
+    { name: "Nancy Pandey",            phone: "918553001595" },
+    { name: "Soul Seeker",             phone: "916360737453" },
+    { name: "Anita Nair",              phone: "919591984434" },
+    { name: "Shivangi Mittal",         phone: "919632709992" },
+    { name: "Soul Seeker",             phone: "919591984435" },
+    { name: "Aayushhi D Malpani",      phone: "918109575645" },
+    { name: "Swati Awasthi",           phone: "919886410464" },
+    { name: "Bs anjon",                phone: "917406311515" },
+    { name: "Henna Kalro",             phone: "919844111230" },
+    { name: "Soul Seeker",             phone: "919611924208" },
+    { name: "Tara Franziska Sapru",    phone: "919620126520" },
+    { name: "Bharath B",               phone: "919986757380" },
+    { name: "Soul Seeker",             phone: "919513136797" },
+    { name: "Vasumathi Rajashekar",    phone: "919880824104" },
+    { name: "Shalini Venugopal",       phone: "919980450438" },
+    { name: "Soul Seeker",             phone: "919742019163" },
+    { name: "Shilpa Lokesh",           phone: "919986913369" },
+    { name: "Tina",                    phone: "919008437534" },
+    { name: "Soul Seeker",             phone: "919916599845" },
+    { name: "Soul Seeker",             phone: "919945800168" },
+    { name: "Vidisha Hegde",           phone: "919449066627" },
+    { name: "Ruchika",                 phone: "919845525963" },
+    { name: "Krish Dharmapalan",       phone: "919943014414" },
+    { name: "Marina Raj",              phone: "919833395471" },
+    { name: "Soul Seeker",             phone: "919042575507" },
+    { name: "vrinda sharma",           phone: "917259885430" },
+    { name: "Rebekka ghosh",           phone: "918016717996" },
+    { name: "Susmita Das",             phone: "919986660587" },
+    { name: "Soul Seeker",             phone: "919591627570" },
+    { name: "Meygha Srikanth",         phone: "919916557380" },
+    { name: "Soul Seeker",             phone: "919481071831" },
+    { name: "Soul Seeker",             phone: "919987064236" },
+    { name: "Parvati Arun",            phone: "917204557852" },
+    { name: "Manju Murthy",            phone: "919886592487" },
+    { name: "Sahana Shivakumar",       phone: "918197733370" },
+    { name: "Priti Bhatt",             phone: "447710506691" },
+    { name: "Mallika",                 phone: "919900321961" },
+    { name: "Sumana Maji",             phone: "919620465404" },
+    { name: "Bala",                    phone: "917207515222" },
+    { name: "Vanitha Murali",          phone: "919865925070" },
+    { name: "Mayura Sandeep",          phone: "919880328960" }
+  ];
 
-  function updateCount() {
-    countEl.textContent = parseNames().length;
-  }
-  namesEl.addEventListener('input', updateCount);
+  function parseNames() { return PARTICIPANTS; }
+
+  countEl.textContent = PARTICIPANTS.length;
 
   // Cryptographically-backed fair shuffle (Fisher–Yates)
   function shuffle(arr) {
@@ -239,19 +339,23 @@
     return Math.random();
   }
 
-  function messageFor(name) {
-    return `🎉 Congratulations ${name}! You have been chosen for a personal reading with Dr. Sheela Bajaj. We'll be in touch with the details shortly. ✨`;
+  function messageFor(w) {
+    const who = w.phone ? `${w.name} (${w.phone})` : w.name;
+    return `🎉 Congratulations ${who}! You have been chosen for a personal reading with Dr. Sheela Bajaj. We'll be in touch with the details shortly. ✨`;
   }
 
   function showWinners(winners) {
     winnersEl.innerHTML = '';
-    winners.forEach(name => {
+    winners.forEach(w => {
       const card = document.createElement('div');
       card.className = 'winner';
+      const phoneHtml = w.phone
+        ? `<div class="phone">📱 ${escapeHtml(w.phone)}</div>` : '';
       card.innerHTML = `
         <span class="star">★</span>
         <div class="tag">🎉 Chosen One</div>
-        <div class="name">${escapeHtml(name)}</div>
+        <div class="name">${escapeHtml(w.name)}</div>
+        ${phoneHtml}
         <div class="msg">Congratulations! You have been chosen for a <b>personal reading</b> with <b>Dr. Sheela Bajaj</b>. We'll reach out with the details shortly. ✨</div>
       `;
       winnersEl.appendChild(card);
@@ -290,7 +394,7 @@
     let ticks = 0;
     const totalTicks = 34;
     const spin = setInterval(() => {
-      reel.textContent = names[Math.floor(rand() * names.length)];
+      reel.textContent = names[Math.floor(rand() * names.length)].name;
       ticks++;
       if (ticks >= totalTicks) {
         clearInterval(spin);
@@ -330,8 +434,6 @@
       setTimeout(() => c.remove(), (dur + 1) * 1000);
     }
   }
-
-  updateCount();
 </script>
 </body>
 </html>
